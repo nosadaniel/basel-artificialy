@@ -81,10 +81,10 @@
       this layer)
 
 ## 9. Submission pipeline (`src/pipeline.py`)
-- [ ] 9.1 For each invoice file in a directory, invoke the extraction graph (task 7.4) to
+- [x] 9.1 For each invoice file in a directory, invoke the extraction graph (task 7.4) to
       get the winning extraction, then run validation and decision on it, continuing past a
       single invoice's failure rather than aborting the batch
-- [ ] 9.2 Write `submission.csv` with the columns and JSON shape
+- [x] 9.2 Write `submission.csv` with the columns and JSON shape
       `utils.metric.SubmissionReader` expects
 - [ ] 9.3 Document the run command (`uv run python -m ...` or a new `Makefile` target) once
       it has been exercised against real data
