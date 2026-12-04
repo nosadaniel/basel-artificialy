@@ -62,12 +62,12 @@
       (default: Track A) and the both-`None` case passing `None` through
 - [x] 7.3 Unit test scoring and selection, including the tie and both-failed cases, with
       fixed `InvoiceExtraction` fixtures (no LLM or OCR needed)
-- [ ] 7.4 Assemble the full extraction graph: a state schema (the document, its page
+- [x] 7.4 Assemble the full extraction graph: a state schema (the document, its page
       image(s), Track A's raw read, Track B's acquired text, each track's
       `InvoiceExtraction`, the arbitration winner) wiring image conversion (task 3) → Track
       A (task 5) and Track B (task 6), in parallel, → arbitration (task 7.2) into one graph,
       exposed as a single callable the pipeline (task 9) invokes
-- [ ] 7.5 Integration-test the assembled graph end-to-end with fakes for every LLM/OCR call,
+- [x] 7.5 Integration-test the assembled graph end-to-end with fakes for every LLM/OCR call,
       asserting the final state's winning extraction matches what task 9's pipeline expects
 
 ## 8. Payment validation & decision (`src/decision/`)
