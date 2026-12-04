@@ -16,6 +16,8 @@ extraction accuracy and decision balanced accuracy.
 - pytest for tests (`make test`)
 - Apertus v1.5 (8B or 70B), the only model family allowed, reached over an
   OpenAI-compatible endpoint (e.g. the CSCS / Keera Gateway)
+- LangChain (`langchain-openai`'s `ChatOpenAI`) as the Apertus client, and LangGraph for
+  orchestrating the multi-step, multi-agent extraction workflow
 - OpenSpec for spec-driven planning (`openspec/`)
 
 ## Project Conventions

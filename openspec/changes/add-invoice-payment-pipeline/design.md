@@ -43,13 +43,39 @@
     follow-up rather than a blocker.
 
 ## Decisions
-- Decision: Access Apertus through an OpenAI-compatible client against `LLM_BASE_URL`, keyed
-  by `LLM_API_KEY`, with model name `LLM_NAME`, all read from the environment; no endpoint URL
-  or model name is hardcoded in `src/`.
+- Decision: Access Apertus through LangChain's `ChatOpenAI` (`langchain-openai`) against
+  `LLM_BASE_URL`, keyed by `LLM_API_KEY`, with model name `LLM_NAME`, all read from the
+  environment; no endpoint URL or model name is hardcoded in `src/`. Keera/the CSCS gateway
+  speaks the OpenAI API standard, so `ChatOpenAI` works as a drop-in client without a custom
+  HTTP wrapper.
   - Alternatives considered: running Apertus locally (e.g. via vLLM). Rejected for this
     change because a hosted OpenAI-compatible endpoint is already the plan; self-hosting is a
     bigger lift than the hackathon window justifies unless the hosted endpoint proves
-    unavailable.
+    unavailable. A hand-rolled OpenAI-compatible HTTP client (the original plan before this
+    decision) was also considered and dropped once the orchestration decision below made
+    LangChain's client and its structured-output helper directly useful.
+- Decision: Orchestrate the whole extraction workflow — Track A's two stages, Track B's
+  text-acquisition-then-structuring, and arbitration — as a single **LangGraph** graph in
+  `src/extraction/`, rather than hand-wired plain-Python function calls. A shared state
+  (the document, its page image(s), Track A's raw read, Track B's acquired text, each
+  track's `InvoiceExtraction`, the arbitration winner) flows through nodes for: image
+  conversion → {Track A raw-read → structuring} and {Track B text-acquisition →
+  structuring} in parallel → arbitration. The structuring node uses
+  `ChatOpenAI.with_structured_output(InvoiceExtraction)` instead of a hand-built JSON-Schema
+  prompt plus manual `model_validate_json` parsing; the one-retry-on-failure requirement is a
+  conditional edge back to the structuring node, bounded to exactly one retry.
+  - Alternatives considered: keeping the orchestration as plain Python functions calling a
+    hand-rolled client (the original plan). This is the simpler option per the project's own
+    "avoid frameworks without clear justification" guidance, and was the default until this
+    decision — adopted instead because the flow (two LLM calls in Track A, a bounded retry
+    loop, two tracks run then compared by a third step) is exactly the explicit, inspectable
+    state machine LangGraph is built to express, and because `with_structured_output` removes
+    real hand-rolled parsing/retry code. Trade-off accepted: two new dependencies
+    (`langchain-core`/`langchain-openai`, `langgraph`) and a framework's worth of new concepts
+    (state, nodes, edges) for the team to learn mid-hackathon. Nothing about this choice
+    changes the public contracts in `invoice-extraction`/`extraction-arbitration`'s
+    requirements — a node is just a wrapped Python function, so falling back to plain
+    wiring later remains possible without a spec change if the abstraction doesn't pay off.
 - Decision: Extraction runs two independent tracks per invoice, then a selection step picks
   one whole winner (see `extraction-arbitration`):
   - **Track A (agentic, multimodal).** Every invoice is first converted to page image(s) —
@@ -114,9 +140,6 @@
 - Hosted endpoint availability/rate limits are still untested in practice (credentials exist
   in `.env`, but no call has been made yet) → the LLM client must fail loudly rather than
   silently guess, so a batch run's failures are visible and the affected invoices retriable.
-- JSON-mode/structured-output support of the specific Apertus deployment behind
-  `LLM_BASE_URL` is unconfirmed → fallback is a strict prompt plus validation retry, slightly
-  less reliable than native structured output; revisit once the endpoint is reachable.
 - Two tracks plus two LLM calls (raw-read, structuring) per Track A invoice means roughly
   triple the LLM calls of a single-method pipeline → higher latency and cost per invoice over
   600 invoices (400 train + 200 test); acceptable for a hackathon, but worth remembering if
@@ -126,6 +149,17 @@
   confirm they install cleanly via `uv add` on the judges'/teammates' machines before relying
   on them; keep the native-text path (pdfplumber) as a lighter-weight fallback that needs no
   OCR dependency for generated PDFs.
+- LangGraph/LangChain add dependency weight and new concepts (state, nodes, edges,
+  `with_structured_output`) on top of an already tight hackathon timeline → mitigated by
+  keeping every node a thin wrapper around a plain function, so the underlying logic stays
+  testable and portable back to plain Python if the graph abstraction gets in the way; not
+  wiring `src/decision/` or `src/pipeline.py` into the graph limits the blast radius of this
+  choice to `src/extraction/`.
+- `ChatOpenAI.with_structured_output`'s behavior depends on what the Apertus deployment
+  behind `LLM_BASE_URL` actually supports (native tool-calling/JSON mode vs. LangChain's
+  prompt-based fallback) → unconfirmed until task 2's client is exercised against the real
+  endpoint; if the native path isn't supported, the fallback is slightly less reliable but
+  the one-retry conditional edge (task 4.2) still bounds the failure mode.
 
 ## Migration Plan
 Net new code; nothing existing to migrate. Rollout: implement against the schema (both
