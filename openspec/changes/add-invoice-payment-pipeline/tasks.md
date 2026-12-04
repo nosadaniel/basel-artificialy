@@ -1,40 +1,40 @@
 ## 1. Project setup
-- [ ] 1.1 Add dependencies with `uv add`: `langchain-core`, `langchain-openai` (the Apertus
+- [x] 1.1 Add dependencies with `uv add`: `langchain-core`, `langchain-openai` (the Apertus
       client), `langgraph` (extraction orchestration), `python-dotenv`, `pdfplumber`
       (native PDF text), `pypdfium2` (PDF page → image rendering), and `python-doctr` (OCR
       for scans/photos)
-- [ ] 1.2 Add `.env.example` documenting `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` and
+- [x] 1.2 Add `.env.example` documenting `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` and
       `KAGGLE_API_TOKEN` with no real values; `.env` itself (which already holds the real
       values) stays git-ignored (already covered by `.gitignore`)
-- [ ] 1.3 Wire a strict-mode type checker (`pyright` or `mypy --strict`) into the project
+- [x] 1.3 Wire a strict-mode type checker (`pyright` or `mypy --strict`) into the project
       (config + a `Makefile`/`make lint` hook) so `src/` is checked before merging, per
       `project.md`'s Strict Typing convention
 
 ## 2. Apertus client (`src/llm/`, via LangChain)
-- [ ] 2.1 Load and validate `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` from the environment,
+- [x] 2.1 Load and validate `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` from the environment,
       raising a clear error before any network call if one is missing
-- [ ] 2.2 Construct a LangChain `ChatOpenAI` client (`langchain_openai.ChatOpenAI`)
+- [x] 2.2 Construct a LangChain `ChatOpenAI` client (`langchain_openai.ChatOpenAI`)
       configured with `base_url=LLM_BASE_URL`, `api_key=LLM_API_KEY`, `model=LLM_NAME`; this
       one client instance is used by every node (raw-read, structuring) in the extraction
       graph, for both text-only and multimodal (image) calls
-- [ ] 2.3 Unit test the missing-configuration error path (no network call needed)
+- [x] 2.3 Unit test the missing-configuration error path (no network call needed)
 
 ## 3. Document-to-image conversion node (`src/extraction/images.py`)
-- [ ] 3.1 Render every page of a PDF (generated or scanned) to an image with `pypdfium2`;
+- [x] 3.1 Render every page of a PDF (generated or scanned) to an image with `pypdfium2`;
       pass a phone photo through unchanged (a plain function, wired into the graph as its
       entry node in task 7.4)
-- [ ] 3.2 Unit test the conversion against a small fixture PDF and a fixture image (no
+- [x] 3.2 Unit test the conversion against a small fixture PDF and a fixture image (no
       network, no real invoice data needed)
 
 ## 4. Shared structuring agent node (`src/extraction/structuring.py`)
-- [ ] 4.1 Define the structuring agent as a LangGraph node using the Apertus client's
+- [x] 4.1 Define the structuring agent as a LangGraph node using the Apertus client's
       `.with_structured_output(InvoiceExtraction)`, given arbitrary input text (a Track A
       raw read, or Track B's OCR'd/native text), rather than hand-building a JSON Schema
       prompt and parsing it manually
-- [ ] 4.2 Express the one-retry-on-failure requirement as a conditional edge back to the
+- [x] 4.2 Express the one-retry-on-failure requirement as a conditional edge back to the
       structuring node, bounded to exactly one retry; the node returns `None` for that call
       if the retry also fails to produce a valid `InvoiceExtraction`
-- [ ] 4.3 Unit test the node and its retry edge with a fake/mocked `ChatOpenAI` (no real
+- [x] 4.3 Unit test the node and its retry edge with a fake/mocked `ChatOpenAI` (no real
       endpoint needed)
 
 ## 5. Track A: agentic multimodal extraction nodes (`src/extraction/track_a.py`)
