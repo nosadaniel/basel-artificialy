@@ -31,7 +31,7 @@ extraction, validation or decision code exists yet.
   for `.env` loading, and a PDF/image handling library once the multimodal-vs-OCR question in
   `design.md` is resolved — exact packages added with `uv add` during implementation
 - Out of scope for this change: fine-tuning or post-training Apertus; the technical report,
-  demo video and pitch deck deliverables; and downloading or joining the Kaggle competition
-  (no competition data is available in this environment yet — this change builds the pipeline
-  against the published schema in `utils/models.py`, and task 6 covers validating it against
-  real data once it is downloaded)
+  demo video and pitch deck deliverables; and actually downloading the competition data (a
+  Kaggle token is already in `.env`, so this is no longer blocked on credentials — this
+  change still builds the pipeline against the published schema in `utils/models.py`, and
+  task 6 covers running the download and validating against real data)

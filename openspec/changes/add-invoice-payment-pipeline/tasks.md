@@ -1,8 +1,9 @@
 ## 1. Project setup
 - [ ] 1.1 Add `python-dotenv` and an OpenAI-compatible client dependency (e.g. `openai`) with
       `uv add`; add a PDF/image handling library once task 3.1's open question is resolved
-- [ ] 1.2 Add `.env.example` documenting `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` with no
-      real values; `.env` itself stays git-ignored (already covered by `.gitignore`)
+- [ ] 1.2 Add `.env.example` documenting `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` and
+      `KAGGLE_API_TOKEN` with no real values; `.env` itself (which already holds the real
+      values) stays git-ignored (already covered by `.gitignore`)
 
 ## 2. Apertus client (`src/llm/`)
 - [ ] 2.1 Load and validate `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` from the environment,
@@ -38,8 +39,9 @@
 - [ ] 5.3 Document the run command (`uv run python -m ...` or a new `Makefile` target) once
       it has been exercised against real data
 
-## 6. Validation against real data (blocked on the user's own Kaggle token)
-- [ ] 6.1 Run `make download-data`
+## 6. Validation against real data (credentials available in `.env`, not yet run)
+- [ ] 6.1 Run `make download-data` with `KAGGLE_API_TOKEN` from `.env` (export it, or use
+      `~/.kaggle/access_token`, per the README)
 - [ ] 6.2 Smoke-test the pipeline on a handful of train invoices
 - [ ] 6.3 Run the full pipeline on train and `make score` against `data/train.csv`
 - [ ] 6.4 Revisit the decision rule (task 4.3) based on what the extraction and

@@ -144,8 +144,9 @@ extraction accuracy and decision balanced accuracy.
   an OpenAI-compatible endpoint configured by `LLM_NAME` / `LLM_BASE_URL` / `LLM_API_KEY`
   (e.g. CSCS / Keera Gateway).
 - **Kaggle** — hosts the competition, the data (`make download-data`), and the
-  submission/leaderboard; requires each contributor's own API token
-  (`~/.kaggle/access_token`), never shared or committed.
+  submission/leaderboard; requires each contributor's own API token, either as
+  `~/.kaggle/access_token` or the `KAGGLE_API_TOKEN` environment variable (kept in the
+  local, git-ignored `.env`), never shared or committed.
 - **uv** — Python environment and dependency manager (`make install`); add packages with
   `uv add`, not by hand-editing `pyproject.toml`.
 - **OpenSpec** — spec-driven planning (`openspec/`); any new capability or architecture
