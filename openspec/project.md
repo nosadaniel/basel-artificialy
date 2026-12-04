@@ -109,6 +109,15 @@ extraction accuracy and decision balanced accuracy.
 - A PR merges only once `make lint`, `make format` (no diff) and `make test` pass, and —
   for anything behavior-affecting — after its OpenSpec proposal under `openspec/changes/`
   has been reviewed per `openspec/AGENTS.md`.
+- CI: `.github/workflows/ci.yml` runs `make lint` and `make test` on every pull request
+  into `main`, as a required, automated check — it does not replace running them locally
+  first. CI has no access to `LLM_API_KEY`/`KAGGLE_API_TOKEN`/any project secret (only
+  GitHub's own auto-provided token, for checkout); this is by design, not a gap to fill —
+  it's exactly why the Testing Strategy above requires every test to run on fakes with no
+  real network call.
+- Push the branch (`git push -u origin <branch>`) and open the PR (`gh pr create`, or the
+  GitHub web UI) once its commits are ready for review; don't accumulate unpushed work on a
+  long-lived local branch.
 - Prefer squash merges to keep `main`'s history linear; avoid merge commits for
   single-branch features.
 - Commit authorship stays human: every commit is authored, and its message written, as the
@@ -153,3 +162,8 @@ extraction accuracy and decision balanced accuracy.
   `uv add`, not by hand-editing `pyproject.toml`.
 - **OpenSpec** — spec-driven planning (`openspec/`); any new capability or architecture
   change goes through a change proposal before implementation, per `openspec/AGENTS.md`.
+- **GitHub** — hosts the repo and runs CI (`.github/workflows/ci.yml`). Pushing branches
+  and opening PRs locally uses `gh`, authenticated either via its own login or a personal
+  access token (`GITHUB_TOKEN`, repo scope, kept in the local, git-ignored `.env` like the
+  other tokens above) — never shared or committed. CI itself does not use this token; it
+  runs with only GitHub's own auto-provided per-run token.
