@@ -6,6 +6,9 @@
 - [ ] 1.2 Add `.env.example` documenting `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` and
       `KAGGLE_API_TOKEN` with no real values; `.env` itself (which already holds the real
       values) stays git-ignored (already covered by `.gitignore`)
+- [ ] 1.3 Wire a strict-mode type checker (`pyright` or `mypy --strict`) into the project
+      (config + a `Makefile`/`make lint` hook) so `src/` is checked before merging, per
+      `project.md`'s Strict Typing convention
 
 ## 2. Apertus client (`src/llm/`, via LangChain)
 - [ ] 2.1 Load and validate `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` from the environment,
