@@ -46,11 +46,11 @@
 - [x] 5.3 Unit test the two-node subgraph with fake LLM responses for both stages
 
 ## 6. Track B: OCR-based extraction node (`src/extraction/track_b.py`)
-- [ ] 6.1 Read a generated PDF's embedded text natively with `pdfplumber` (no OCR)
-- [ ] 6.2 Run `docTR` on the page image of a scanned PDF or phone photo to obtain text
-- [ ] 6.3 Wrap native-text/OCR acquisition as one graph node, with an edge into the shared
+- [x] 6.1 Read a generated PDF's embedded text natively with `pdfplumber` (no OCR)
+- [x] 6.2 Run `docTR` on the page image of a scanned PDF or phone photo to obtain text
+- [x] 6.3 Wrap native-text/OCR acquisition as one graph node, with an edge into the shared
       structuring node (task 4) to produce Track B's `InvoiceExtraction`
-- [ ] 6.4 Unit test native-text and OCR paths separately with fixtures (fake OCR output is
+- [x] 6.4 Unit test native-text and OCR paths separately with fixtures (fake OCR output is
       fine; no real endpoint needed for the structuring step, reuse task 4's fakes)
 
 ## 7. Extraction graph: arbitration and assembly (`src/extraction/arbitration.py`,
