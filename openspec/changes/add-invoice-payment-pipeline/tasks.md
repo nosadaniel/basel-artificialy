@@ -55,12 +55,12 @@
 
 ## 7. Extraction graph: arbitration and assembly (`src/extraction/arbitration.py`,
    `src/extraction/graph.py`)
-- [ ] 7.1 Define the fixed, business-required field set used for completeness scoring
+- [x] 7.1 Define the fixed, business-required field set used for completeness scoring
       (cross-reference the fields `src/decision/` validates in task 8.2)
-- [ ] 7.2 Implement the arbitration node: score Track A's and Track B's extractions by
+- [x] 7.2 Implement the arbitration node: score Track A's and Track B's extractions by
       required-field completeness and select the whole winner, with a documented tiebreak
       (default: Track A) and the both-`None` case passing `None` through
-- [ ] 7.3 Unit test scoring and selection, including the tie and both-failed cases, with
+- [x] 7.3 Unit test scoring and selection, including the tie and both-failed cases, with
       fixed `InvoiceExtraction` fixtures (no LLM or OCR needed)
 - [ ] 7.4 Assemble the full extraction graph: a state schema (the document, its page
       image(s), Track A's raw read, Track B's acquired text, each track's
