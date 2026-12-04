@@ -1,4 +1,4 @@
-.PHONY: help uv install download-data lint format test score
+.PHONY: help uv install download-data lint type-check format test score
 export PATH := $(HOME)/.local/bin:$(PATH)
 COMPETITION ?= hackapertus-artificialy
 GROUND_TRUTHS ?= data/train.csv
@@ -19,8 +19,11 @@ download-data: # download the data of the competition from Kaggle into data/
 	uv run python -m zipfile -e data/$(COMPETITION).zip data
 	rm data/$(COMPETITION).zip
 
-lint: # check the code with ruff
+lint: type-check # check the code with ruff and pyright
 	uv run ruff check
+
+type-check: # check src/ with pyright in strict mode
+	uv run pyright
 
 format: # format the code with ruff
 	uv run ruff format
