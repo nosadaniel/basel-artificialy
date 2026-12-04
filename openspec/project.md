@@ -100,11 +100,20 @@ extraction accuracy and decision balanced accuracy.
   `fix/iban-validation`), matching the commit convention below.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`,
   `test:`), consistent with the existing history (`git log --oneline`).
+- Commit small: one commit per completed task in a change's `tasks.md`, not one giant
+  commit per feature or per PR. Each commit is a meaningful, implemented unit of the
+  plan — never a WIP or a partial/broken step — and must pass `make lint` and `make test`
+  on its own, so history stays bisectable and `main` is buildable at every commit.
 - A PR merges only once `make lint`, `make format` (no diff) and `make test` pass, and —
   for anything behavior-affecting — after its OpenSpec proposal under `openspec/changes/`
   has been reviewed per `openspec/AGENTS.md`.
 - Prefer squash merges to keep `main`'s history linear; avoid merge commits for
   single-branch features.
+- Commit authorship stays human: every commit is authored, and its message written, as the
+  person who reviewed and approved it — not the assistant that helped draft the change.
+  Commits carry no AI co-author trailer (no `Co-Authored-By: Claude …` or similar) and no
+  other mention of AI assistance in the message; an assistant preparing a commit on
+  someone's behalf must not add one.
 
 ## Domain Context
 - Two questions per invoice: what does it say (structured extraction into
