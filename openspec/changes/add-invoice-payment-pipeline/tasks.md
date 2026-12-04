@@ -38,12 +38,12 @@
       endpoint needed)
 
 ## 5. Track A: agentic multimodal extraction nodes (`src/extraction/track_a.py`)
-- [ ] 5.1 Implement the raw-read node: given an invoice's page image(s) (from task 3), call
+- [x] 5.1 Implement the raw-read node: given an invoice's page image(s) (from task 3), call
       the shared Apertus client (multimodal) for a free-text summary of what it sees and
       which fields matter and where
-- [ ] 5.2 Add the graph edge from the raw-read node to the shared structuring node (task 4)
+- [x] 5.2 Add the graph edge from the raw-read node to the shared structuring node (task 4)
       to produce Track A's `InvoiceExtraction`
-- [ ] 5.3 Unit test the two-node subgraph with fake LLM responses for both stages
+- [x] 5.3 Unit test the two-node subgraph with fake LLM responses for both stages
 
 ## 6. Track B: OCR-based extraction node (`src/extraction/track_b.py`)
 - [ ] 6.1 Read a generated PDF's embedded text natively with `pdfplumber` (no OCR)
