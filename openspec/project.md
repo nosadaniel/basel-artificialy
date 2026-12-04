@@ -19,7 +19,8 @@
 [Explain your testing approach and requirements]
 
 ### Git Workflow
-[Describe your branching strategy and commit conventions]
+Trunk-based development, every new feature specs that will be implemented must be on its own branch and pull request to main.
+
 
 ## Domain Context
 [Add domain-specific knowledge that AI assistants need to understand]
