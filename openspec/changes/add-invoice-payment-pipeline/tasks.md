@@ -74,10 +74,10 @@
 - [ ] 8.1 Once `data/*.sqlite` is downloaded (depends on task 10.1), inspect its schema and
       record the vendor/record fields available for cross-checking (update `design.md`'s
       assumption)
-- [ ] 8.2 Implement the cross-check against the company record dump (issuer identity and
+- [x] 8.2 Implement the cross-check against the company record dump (issuer identity and
       IBAN at minimum), returning a per-check passed/failed/not-evaluable result
-- [ ] 8.3 Implement the conservative `pay`/`not_pay` rule on top of the cross-check results
-- [ ] 8.4 Unit test the decision rule against fixed validation results (no db needed for
+- [x] 8.3 Implement the conservative `pay`/`not_pay` rule on top of the cross-check results
+- [x] 8.4 Unit test the decision rule against fixed validation results (no db needed for
       this layer)
 
 ## 9. Submission pipeline (`src/pipeline.py`)
