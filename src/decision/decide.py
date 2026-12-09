@@ -13,7 +13,7 @@ def decide(extraction: InvoiceExtraction | None, validation: ValidationResult) -
     if extraction is None:
         return Disposition.NOT_PAY
 
-    checks = (validation.issuer_identity, validation.iban)
+    checks = (validation.issuer_identity, validation.iban, validation.blacklist)
     if all(status == CheckStatus.PASSED for status in checks):
         return Disposition.PAY
 

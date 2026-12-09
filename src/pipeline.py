@@ -9,13 +9,15 @@ fakes only.
 
 import argparse
 import logging
+import sqlite3
 from pathlib import Path
 
 import pandas as pd
 from langchain_openai import ChatOpenAI
 
+from src.decision.blacklist import BlacklistLookup, SqliteBlacklistLookup
 from src.decision.decide import decide
-from src.decision.records import VendorLookup, VendorRecord
+from src.decision.records import SqliteVendorLookup, VendorLookup
 from src.decision.validation import CheckStatus, ValidationResult, cross_check
 from src.extraction.graph import run_extraction_graph
 from src.llm.client import get_apertus_client
@@ -26,22 +28,17 @@ logger = logging.getLogger(__name__)
 
 _INVOICE_EXTENSIONS = (".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff")
 _NOT_EVALUATED = ValidationResult(
-    issuer_identity=CheckStatus.NOT_EVALUABLE, iban=CheckStatus.NOT_EVALUABLE
+    issuer_identity=CheckStatus.NOT_EVALUABLE,
+    iban=CheckStatus.NOT_EVALUABLE,
+    blacklist=CheckStatus.NOT_EVALUABLE,
 )
 
 
-class _NoVendorRecords:
-    """A `VendorLookup` that never finds a match; a stand-in until task 8.1's real one lands."""
-
-    def find_by_uid(self, uid: str) -> VendorRecord | None:
-        return None
-
-    def find_by_name(self, name: str) -> VendorRecord | None:
-        return None
-
-
 def process_invoice(
-    document_path: Path, client: ChatOpenAI, vendor_records: VendorLookup
+    document_path: Path,
+    client: ChatOpenAI,
+    vendor_records: VendorLookup,
+    blacklist: BlacklistLookup,
 ) -> Prediction:
     """Extract, validate and decide one invoice."""
     extraction = run_extraction_graph(document_path, client)
@@ -49,13 +46,16 @@ def process_invoice(
     if extraction is None:
         disposition = decide(None, _NOT_EVALUATED)
     else:
-        disposition = decide(extraction, cross_check(extraction, vendor_records))
+        disposition = decide(extraction, cross_check(extraction, vendor_records, blacklist))
 
     return Prediction(id=document_path.stem, extraction=extraction, disposition=disposition)
 
 
 def run_pipeline(
-    invoice_dir: Path, client: ChatOpenAI, vendor_records: VendorLookup
+    invoice_dir: Path,
+    client: ChatOpenAI,
+    vendor_records: VendorLookup,
+    blacklist: BlacklistLookup,
 ) -> list[Prediction]:
     """Process every invoice file in `invoice_dir`, continuing past a single failure."""
     paths = sorted(
@@ -65,7 +65,7 @@ def run_pipeline(
     predictions: list[Prediction] = []
     for path in paths:
         try:
-            predictions.append(process_invoice(path, client, vendor_records))
+            predictions.append(process_invoice(path, client, vendor_records, blacklist))
         except Exception:
             logger.warning(
                 "%s could not be processed; recorded as unread.", path.name, exc_info=True
@@ -101,10 +101,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the invoice pipeline over a directory.")
     parser.add_argument("invoice_dir", type=Path, help="directory of invoice files")
     parser.add_argument("output", type=Path, nargs="?", default=Path("submission.csv"))
+    parser.add_argument(
+        "--db",
+        type=Path,
+        default=Path("data/elsinore.sqlite"),
+        help="the company's record dump, as downloaded by `make download-data`",
+    )
     arguments = parser.parse_args()
 
     client = get_apertus_client()
-    predictions = run_pipeline(arguments.invoice_dir, client, _NoVendorRecords())
+    connection = sqlite3.connect(arguments.db)
+    try:
+        vendor_records = SqliteVendorLookup(connection)
+        blacklist = SqliteBlacklistLookup(connection)
+        predictions = run_pipeline(arguments.invoice_dir, client, vendor_records, blacklist)
+    finally:
+        connection.close()
+
     write_submission(predictions, arguments.output)
 
 

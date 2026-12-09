@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from src import pipeline
+from src.decision.blacklist import BlacklistEntry
 from src.decision.records import VendorRecord
 from utils.constants import Disposition
 from utils.metric import SubmissionReader
@@ -21,6 +22,23 @@ class _FakeRecords:
         return _VENDOR if name == _VENDOR.name else None
 
 
+class _FakeBlacklist:
+    def __init__(self, entries: list[BlacklistEntry] | None = None) -> None:
+        self._entries = entries or []
+
+    def find(
+        self, uid: str | None, iban: str | None, name: str | None
+    ) -> BlacklistEntry | None:
+        return next(
+            (
+                entry
+                for entry in self._entries
+                if uid == entry.uid or iban == entry.iban or name == entry.name
+            ),
+            None,
+        )
+
+
 def _extraction(iban: str | None = _VENDOR.iban) -> InvoiceExtraction:
     return InvoiceExtraction(
         issuer=ExtractedParty(name=_VENDOR.name, uid=_VENDOR.uid),
@@ -35,7 +53,10 @@ def test_process_invoice_pays_when_extraction_matches_records(
     monkeypatch.setattr(pipeline, "run_extraction_graph", lambda _path, _client: _extraction())
 
     prediction = pipeline.process_invoice(
-        tmp_path / "doc.pdf", client=object(), vendor_records=_FakeRecords()  # type: ignore[arg-type]
+        tmp_path / "doc.pdf",
+        client=object(),  # type: ignore[arg-type]
+        vendor_records=_FakeRecords(),
+        blacklist=_FakeBlacklist(),
     )
 
     assert prediction.disposition == Disposition.PAY
@@ -52,7 +73,26 @@ def test_process_invoice_does_not_pay_on_mismatch(
     )
 
     prediction = pipeline.process_invoice(
-        tmp_path / "doc.pdf", client=object(), vendor_records=_FakeRecords()  # type: ignore[arg-type]
+        tmp_path / "doc.pdf",
+        client=object(),  # type: ignore[arg-type]
+        vendor_records=_FakeRecords(),
+        blacklist=_FakeBlacklist(),
+    )
+
+    assert prediction.disposition == Disposition.NOT_PAY
+
+
+def test_process_invoice_does_not_pay_when_blacklisted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pipeline, "run_extraction_graph", lambda _path, _client: _extraction())
+    entry = BlacklistEntry(name=_VENDOR.name, uid=_VENDOR.uid, iban=_VENDOR.iban, reason="fraud")
+
+    prediction = pipeline.process_invoice(
+        tmp_path / "doc.pdf",
+        client=object(),  # type: ignore[arg-type]
+        vendor_records=_FakeRecords(),
+        blacklist=_FakeBlacklist([entry]),
     )
 
     assert prediction.disposition == Disposition.NOT_PAY
@@ -64,7 +104,10 @@ def test_process_invoice_does_not_pay_without_an_extraction(
     monkeypatch.setattr(pipeline, "run_extraction_graph", lambda _path, _client: None)
 
     prediction = pipeline.process_invoice(
-        tmp_path / "doc.pdf", client=object(), vendor_records=_FakeRecords()  # type: ignore[arg-type]
+        tmp_path / "doc.pdf",
+        client=object(),  # type: ignore[arg-type]
+        vendor_records=_FakeRecords(),
+        blacklist=_FakeBlacklist(),
     )
 
     assert prediction.extraction is None
@@ -85,7 +128,10 @@ def test_run_pipeline_continues_past_one_invoice_failing(
     monkeypatch.setattr(pipeline, "run_extraction_graph", _fake_graph)
 
     predictions = pipeline.run_pipeline(
-        tmp_path, client=object(), vendor_records=_FakeRecords()  # type: ignore[arg-type]
+        tmp_path,
+        client=object(),  # type: ignore[arg-type]
+        vendor_records=_FakeRecords(),
+        blacklist=_FakeBlacklist(),
     )
 
     by_id = {prediction.id: prediction for prediction in predictions}

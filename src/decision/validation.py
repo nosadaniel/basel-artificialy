@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from utils.models import InvoiceExtraction
 
+from .blacklist import BlacklistLookup
 from .records import VendorLookup, VendorRecord
 
 
@@ -20,6 +21,7 @@ class ValidationResult(BaseModel, frozen=True):
 
     issuer_identity: CheckStatus
     iban: CheckStatus
+    blacklist: CheckStatus
 
 
 def _find_vendor(records: VendorLookup, uid: str | None, name: str | None) -> VendorRecord | None:
@@ -34,12 +36,26 @@ def _find_vendor(records: VendorLookup, uid: str | None, name: str | None) -> Ve
     return None
 
 
-def cross_check(extraction: InvoiceExtraction, records: VendorLookup) -> ValidationResult:
-    """Validate the extraction's issuer identity and IBAN against the company's records.
+def _check_blacklist(
+    blacklist: BlacklistLookup, uid: str | None, iban: str | None, name: str | None
+) -> CheckStatus:
+    if uid is None and iban is None and name is None:
+        return CheckStatus.NOT_EVALUABLE
 
-    A check is `not_evaluable` when the extraction itself lacks the field it needs, or when
-    a vendor is found but its record lacks the field being compared. An unknown vendor is a
-    `failed` check, not `not_evaluable`: it is a real mismatch signal, not missing data.
+    entry = blacklist.find(uid, iban, name)
+    return CheckStatus.FAILED if entry is not None else CheckStatus.PASSED
+
+
+def cross_check(
+    extraction: InvoiceExtraction, records: VendorLookup, blacklist: BlacklistLookup
+) -> ValidationResult:
+    """Validate the extraction's issuer identity, IBAN and blacklist status.
+
+    A check is `not_evaluable` when the extraction itself lacks the field(s) it needs, or
+    when a vendor is found but its record lacks the field being compared. An unknown vendor
+    is a `failed` check, not `not_evaluable`: it is a real mismatch signal, not missing data.
+    The blacklist check is independent of the other two — a blacklisted vendor fails that
+    check regardless of whether its identity or IBAN also matched the company's records.
     """
     name, uid = extraction.issuer.name, extraction.issuer.uid
 
@@ -51,7 +67,9 @@ def cross_check(extraction: InvoiceExtraction, records: VendorLookup) -> Validat
             issuer_status = CheckStatus.FAILED
         else:
             uid_matches = uid is None or vendor.uid is None or vendor.uid == uid
-            name_matches = name is None or vendor.name.casefold() == name.casefold()
+            name_matches = (
+                name is None or vendor.name is None or vendor.name.casefold() == name.casefold()
+            )
             issuer_status = (
                 CheckStatus.PASSED if uid_matches and name_matches else CheckStatus.FAILED
             )
@@ -68,4 +86,8 @@ def cross_check(extraction: InvoiceExtraction, records: VendorLookup) -> Validat
         else:
             iban_status = CheckStatus.PASSED if vendor.iban == iban else CheckStatus.FAILED
 
-    return ValidationResult(issuer_identity=issuer_status, iban=iban_status)
+    blacklist_status = _check_blacklist(blacklist, uid, iban, name)
+
+    return ValidationResult(
+        issuer_identity=issuer_status, iban=iban_status, blacklist=blacklist_status
+    )
