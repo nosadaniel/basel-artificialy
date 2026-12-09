@@ -164,9 +164,13 @@
 ## Migration Plan
 Net new code; nothing existing to migrate. Rollout: implement against the schema (both
 tracks, shared structuring agent, arbitration) → run `make download-data` → smoke-test on a
-handful of train invoices → run the full pipeline on train → `make score` → compare Track A
-vs Track B's actual win rate and consider dropping or re-weighting one → tune the decision
-rule → run on test → submit.
+handful of train invoices → run the full pipeline on a train/holdout split (`test.csv` has no
+public ground truth, so the labeled 400 of `train.csv` are split in two for honest scoring
+instead) → `make score` on each half → compare Track A vs Track B's actual win rate and
+consider dropping or re-weighting one → fix only what the diagnostic half's scores show is
+clearly broken in the decision rule, confirmed on the held-out half → run the full pipeline
+on `test.csv` for a final coverage/robustness check (no submission — the competition's
+submission window has closed).
 
 ## Open Questions
 - Does Apertus's multimodal input handle the full range of scan/photo quality in the dataset

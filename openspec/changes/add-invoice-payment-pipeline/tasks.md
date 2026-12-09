@@ -89,14 +89,29 @@
 - [ ] 9.3 Document the run command (`uv run python -m ...` or a new `Makefile` target) once
       it has been exercised against real data
 
-## 10. Validation against real data (credentials available in `.env`, not yet run)
+## 10. Validation against real data (credentials available in `.env`; the hackathon's
+    submission window is closed, so this is self-validation, not a Kaggle submission)
 - [ ] 10.1 Run `make download-data` with `KAGGLE_API_TOKEN` from `.env` (export it, or use
        `~/.kaggle/access_token`, per the README)
-- [ ] 10.2 Smoke-test the pipeline on a handful of train invoices, across all 3 capture
-       qualities
-- [ ] 10.3 Run the full pipeline on train and `make score` against `data/train.csv`
+- [ ] 10.2 Smoke-test the pipeline on ~8-10 train invoices, across all 3 capture qualities;
+       pause here and report back before committing to the full run below
+- [ ] 10.3 Run the full pipeline on all 400 train invoices. `test.csv` has no public ground
+       truth and there is no submission to make it against, so split `train.csv`'s 400
+       labeled invoices into two reproducible halves instead (a fixed random seed, stratified
+       by `disposition` to keep the pay/not_pay balance even in both): a diagnostic half to
+       look at while investigating issues, and a held-out half left unexamined until a rule
+       is frozen. Run `make score` on each half separately (`ONLY_SUBMITTED=true` with a
+       predictions file limited to that half's ids), not just on the full 400
 - [ ] 10.4 Compare Track A vs Track B's actual win rate and extraction accuracy by capture
-       quality; reconsider the tiebreak default and whether PaddleOCR is worth adding
-       alongside docTR (task 6.2)
-- [ ] 10.5 Revisit the decision rule (task 8.3) based on what the extraction and
-       classification scores show
+       quality, on the diagnostic half only; reconsider the tiebreak default and whether
+       PaddleOCR is worth adding alongside docTR (task 6.2)
+- [ ] 10.5 Fix only what the diagnostic half's scores show is clearly broken in the decision
+       rule (task 8.3) or the tiebreak — not a general optimization pass. Re-run `make score`
+       on the held-out half to confirm any fix actually holds there too, rather than judging
+       it on the same data it was picked from
+- [ ] 10.6 Run the full pipeline over all 200 real `test.csv` invoices and write
+       `submission.csv` as an artifact (not uploaded anywhere — the competition has ended).
+       Report coverage/robustness only, since there is no ground truth to score test
+       against: how many invoices extracted cleanly, the pay/not_pay split, and Track A vs
+       Track B's win rate, consistent with what train showed; note any invoice that failed
+       to process at all
