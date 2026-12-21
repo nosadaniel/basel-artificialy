@@ -8,13 +8,21 @@ requires-python = ">=3.12"
 
 # What `utils/` needs, in the versions Kaggle scores with. Add yours with `uv add <package>`.
 dependencies = [
+    "langchain-core>=1.9.1",
+    "langchain-openai>=1.8.7",
+    "langgraph>=1.2.25",
     "pandas>=2.3,<3",
+    "pdfplumber>=0.11.11",
     "pydantic>=2.10,<3",
+    "pypdfium2>=5.15.2",
+    "python-doctr>=1.2.0",
+    "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]
 dev = [
     "kaggle>=2.2.5",
+    "pyright>=1.1.414",
     "pytest>=9.2.0",
     "ruff>=0.15",
     "six>=1.17.0",
@@ -34,3 +42,12 @@ exclude = ["src/.gitkeep"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.pyright]
+# utils/ is given/frozen and not ours to keep clean under strict mode.
+include = ["src"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+# Few third-party libraries here (pypdfium2, langchain) ship a stub package pyright
+# recognizes; the Unknown types that leak from them are suppressed per call site instead.
+reportMissingTypeStubs = false
